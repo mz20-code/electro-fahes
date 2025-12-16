@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="{{ 'ar' if session.get('language') == 'ar' else 'en' }}" dir="{{ 'rtl' if session.get('language') == 'ar' else 'ltr' }}" data-theme="{{ session.get('theme', 'dark') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('landing_welcome') }} - Electro Fahes</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="landing-page">
+    <div class="shape-container">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+    
+    <section class="hero-section">
+        <div class="hero-content">
+            <div style="margin-bottom: 2rem;">
+                <div class="language-switcher">
+                    <a href="{{ url_for('change_language', lang='en') }}" 
+                       class="lang-btn {% if session.get('language') == 'en' %}active{% endif %}">
+                        English
+                    </a>
+                    <a href="{{ url_for('change_language', lang='ar') }}" 
+                       class="lang-btn {% if session.get('language') == 'ar' %}active{% endif %}">
+                        العربية
+                    </a>
+                </div>
+            </div>
+            
+            <h1 class="hero-title">
+                {{ t('hero_title') }}
+                <span class="title-gradient">{{ t('hero_subtitle_gradient') }}</span>
+            </h1>
+            
+            <p class="hero-subtitle">
+                {{ t('hero_description') }}
+            </p>
+            
+            <div class="hero-buttons">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">
+                    {{ t('btn_get_started') }}
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary btn-large">
+                    {{ t('btn_sign_in') }}
+                </a>
+            </div>
+            
+            <div style="display: flex; gap: 3rem; margin-top: 3rem;">
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 900; background: var(--shape-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">500+</div>
+                    <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">{{ t('stat_customers') }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 900; background: var(--shape-2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">98%</div>
+                    <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">{{ t('stat_accuracy') }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 900; background: var(--shape-3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">24/7</div>
+                    <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">{{ t('stat_support') }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hero-visual">
+            <div style="width: 450px; height: 450px; background: var(--bg-card); border-radius: 1.5rem; box-shadow: var(--shadow-2xl); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Electro Fahes" style="width: 250px; height: 250px; object-fit: contain;">
+                <div style="position: absolute; inset: -15px; border: 2px solid var(--primary); border-radius: 1.5rem; animation: pulseRing 2s ease-out infinite;"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+@keyframes pulseRing {
+    0% {
+        transform: scale(0.95);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.05);
+        opacity: 0;
+    }
+}
+</style>
+
+</body>
+</html>

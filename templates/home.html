@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dashboard_title') }} - Electro_Fahes{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Header with Language Switcher -->
+        <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md);">
+            <div>
+                <h1 class="welcome-title">{{ t('dashboard_welcome').format(name=session.get('user_name', 'User')) }}</h1>
+                <p class="welcome-subtitle">{{ t('dashboard_subtitle') }}</p>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher" style="display: flex; gap: var(--space-sm); background: var(--white); padding: 0.5rem; border-radius: var(--radius-full); box-shadow: var(--shadow-sm);">
+                <a href="{{ url_for('change_language', lang='en') }}" 
+                   class="lang-btn {% if session.get('language') == 'en' %}active{% endif %}"
+                   style="padding: 0.5rem 1rem; border-radius: var(--radius-full); font-weight: 600; font-size: 0.875rem; transition: all 0.3s ease; text-decoration: none; {% if session.get('language') == 'en' %}background: linear-gradient(135deg, #818CF8, #C084FC); color: white;{% else %}color: var(--text-secondary);{% endif %}">
+                    EN
+                </a>
+                <a href="{{ url_for('change_language', lang='ar') }}" 
+                   class="lang-btn {% if session.get('language') == 'ar' %}active{% endif %}"
+                   style="padding: 0.5rem 1rem; border-radius: var(--radius-full); font-weight: 600; font-size: 0.875rem; transition: all 0.3s ease; text-decoration: none; {% if session.get('language') == 'ar' %}background: linear-gradient(135deg, #818CF8, #C084FC); color: white;{% else %}color: var(--text-secondary);{% endif %}">
+                    عربي
+                </a>
+            </div>
+        </div>
+
+        <!-- Verification Warning -->
+        {% if not session.get('is_verified') %}
+        <div class="verification-warning">
+            <span style="font-size: 1.5rem;">⚠</span>
+            <div>
+                <strong>{{ t('verification_warning_title') }}</strong><br>
+                <small>{{ t('verification_warning_text') }}</small>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_requests }}</div>
+                <div class="stat-title">{{ t('stat_total_requests') }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{% if session.get('is_verified') %}{{ t('status_active') }}{% else %}{{ t('status_pending') }}{% endif %}</div>
+                <div class="stat-title">{{ t('stat_account_status') }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">4.8</div>
+                <div class="stat-title">{{ t('stat_avg_rating') }}</div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Cards -->
+        <div class="dashboard-grid">
+            <!-- AI Advisor Card -->
+            <div class="dashboard-card">
+                <div class="card-icon icon-primary">
+                    <span>AI</span>
+                </div>
+                <h3 class="card-title">{{ t('card_ai_title') }}</h3>
+                <p class="card-description">
+                    {{ t('card_ai_description') }}
+                </p>
+                {% if session.get('is_verified') %}
+                <a href="{{ url_for('ai_advisor') }}" class="card-action">
+                    {{ t('btn_start_diagnosis') }}
+                </a>
+                {% else %}
+                <span class="card-action" style="color: var(--gray-400); cursor: not-allowed;">
+                    {{ t('verify_to_unlock') }}
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Technicians Card -->
+            <div class="dashboard-card">
+                <div class="card-icon icon-secondary">
+                    <span>{{ t('tech_icon') }}</span>
+                </div>
+                <h3 class="card-title">{{ t('card_tech_title') }}</h3>
+                <p class="card-description">
+                    {{ t('card_tech_description') }}
+                </p>
+                {% if session.get('is_verified') %}
+                <a href="{{ url_for('technicians') }}" class="card-action">
+                    {{ t('btn_find_technician') }}
+                </a>
+                {% else %}
+                <span class="card-action" style="color: var(--gray-400); cursor: not-allowed;">
+                    {{ t('verify_to_unlock') }}
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Video Tutorials Card -->
+            <div class="dashboard-card">
+                <div class="card-icon icon-warning">
+                    <span>{{ t('video_icon') }}</span>
+                </div>
+                <h3 class="card-title">{{ t('card_videos_title') }}</h3>
+                <p class="card-description">
+                    {{ t('card_videos_description') }}
+                </p>
+                {% if session.get('is_verified') %}
+                <a href="{{ url_for('videos') }}" class="card-action">
+                    {{ t('btn_watch_videos') }}
+                </a>
+                {% else %}
+                <span class="card-action" style="color: var(--gray-400); cursor: not-allowed;">
+                    {{ t('verify_to_unlock') }}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        {% if recent_requests %}
+        <div class="recent-activity" style="margin-top: var(--space-2xl);">
+            <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: var(--space-lg);">{{ t('recent_activity') }}</h2>
+            <div class="activity-list" style="display: grid; gap: var(--space-md);">
+                {% for req in recent_requests %}
+                <div class="activity-item" style="background: var(--white); padding: var(--space-lg); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-xs);">
+                            {{ req['inverter_model'] or t('unknown_model') }}
+                        </h4>
+                        <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                            {{ req['created_at'] }}
+                        </p>
+                    </div>
+                    <span style="padding: 0.375rem 0.875rem; border-radius: var(--radius-full); font-weight: 600; font-size: 0.875rem; background: rgba(16, 185, 129, 0.1); color: #065F46;">
+                        {{ t('status_' + req['status']) }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.lang-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+}
+
+.lang-btn:not(.active):hover {
+    background: rgba(129, 140, 248, 0.1);
+    color: var(--primary);
+}
+</style>
+{% endblock %}

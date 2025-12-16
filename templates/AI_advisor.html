@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ai_title') }} - Electro Fahes{% endblock %}
+
+{% block content %}
+<div class="ai-advisor-page">
+    <div class="ai-advisor-container">
+        <div class="page-header">
+            <h1 class="page-title">{{ t('ai_title') }}</h1>
+            <p class="page-subtitle">{{ t('ai_subtitle') }}</p>
+        </div>
+
+        <div class="upload-section">
+            <form method="POST" enctype="multipart/form-data" id="diagnosisForm">
+                <div class="form-group">
+                    <label for="inverter_model" class="form-label">{{ t('label_inverter_model') }}</label>
+                    <input 
+                        type="text" 
+                        id="inverter_model" 
+                        name="inverter_model" 
+                        class="form-control" 
+                        placeholder="{{ t('placeholder_inverter') }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{{ t('label_error_image') }}</label>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">&#128247;</div>
+                        <h3 class="upload-title">{{ t('upload_title') }}</h3>
+                        <p class="upload-hint">{{ t('upload_hint') }}</p>
+                        <input 
+                            type="file" 
+                            name="image" 
+                            id="imageInput" 
+                            class="file-input" 
+                            accept="image/*"
+                            required>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; text-align: center;">
+                        <button type="button" class="camera-btn" onclick="openCamera()">
+                            <span>&#128247;</span>
+                            <span>Take Photo</span>
+                        </button>
+                    </div>
+                    
+                    <div id="imagePreview" style="margin-top: 1.5rem; display: none;">
+                        <img id="previewImg" style="max-width: 100%; border-radius: 0.75rem; box-shadow: var(--shadow-md);">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large btn-full">
+                    {{ t('btn_analyze') }}
+                </button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="result-section">
+            <div class="result-header">
+                <div class="result-icon">&#10003;</div>
+                <div>
+                    <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">{{ t('diagnosis_complete') }}</h2>
+                    <p style="color: var(--text-secondary); margin: 0;">{{ t('diagnosis_analysis_for') }} {{ result.model }}</p>
+                </div>
+            </div>
+
+            <div class="diagnosis-content">
+                {% set diag = result.diagnosis | tojson | fromjson %}
+                
+                <div class="diagnosis-item">
+                    <div class="diagnosis-label">{{ t('label_detected_issue') }}</div>
+                    <div class="diagnosis-value">{{ diag.issue }}</div>
+                </div>
+
+                <div class="diagnosis-item">
+                    <div class="diagnosis-label">{{ t('label_severity') }}</div>
+                    <div class="diagnosis-value">
+                        <span class="severity-badge severity-{{ diag.severity.lower() }}">
+                            {{ t('severity_' + diag.severity.lower()) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="diagnosis-item">
+                    <div class="diagnosis-label">{{ t('label_solution') }}</div>
+                    <div class="diagnosis-value">{{ diag.solution }}</div>
+                </div>
+
+                <div class="diagnosis-item">
+                    <div class="diagnosis-label">{{ t('label_cost') }}</div>
+                    <div class="diagnosis-value" style="color: var(--primary); font-weight: 700;">
+                        {{ diag.estimated_cost }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="{{ url_for('technicians') }}" class="btn btn-primary">
+                    {{ t('btn_contact_tech') }}
+                </a>
+                <button onclick="window.location.reload()" class="btn btn-secondary">
+                    {{ t('btn_new_diagnosis') }}
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="result-section" style="border-left: 4px solid #EF4444;">
+            <div class="result-header">
+                <div class="result-icon" style="background: linear-gradient(135deg, #EF4444, #DC2626);">!</div>
+                <div>
+                    <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--text-primary);">{{ t('error_title') }}</h2>
+                    <p style="color: var(--text-secondary); margin: 0;">{{ error }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="shape-container">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+</div>
+
+<div id="cameraModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+    <div style="max-width: 90%; max-height: 90%; background: var(--bg-card); border-radius: 1.5rem; padding: 2rem; position: relative;">
+        <button onclick="closeCamera()" style="position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; border: none; background: var(--bg-tertiary); border-radius: 50%; cursor: pointer; font-size: 1.25rem; color: var(--text-primary);">&#10005;</button>
+        <video id="camera" autoplay playsinline style="width: 100%; max-width: 640px; border-radius: 0.75rem;"></video>
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <button onclick="capturePhoto()" class="btn btn-primary btn-large">
+                <span>&#128247;</span>
+                <span>Capture Photo</span>
+            </button>
+        </div>
+        <canvas id="canvas" style="display: none;"></canvas>
+    </div>
+</div>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const imageInput = document.getElementById('imageInput');
+const imagePreview = document.getElementById('imagePreview');
+const previewImg = document.getElementById('previewImg');
+let stream = null;
+
+uploadArea.addEventListener('click', () => imageInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = 'var(--primary)';
+    uploadArea.style.background = 'var(--bg-tertiary)';
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = 'var(--border-color)';
+    uploadArea.style.background = 'var(--bg-secondary)';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = 'var(--border-color)';
+    uploadArea.style.background = 'var(--bg-secondary)';
+    
+    if (e.dataTransfer.files.length) {
+        imageInput.files = e.dataTransfer.files;
+        previewImage(e.dataTransfer.files[0]);
+    }
+});
+
+imageInput.addEventListener('change', (e) => {
+    if (e.target.files.length) {
+        previewImage(e.target.files[0]);
+    }
+});
+
+function previewImage(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        imagePreview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+async function openCamera() {
+    const modal = document.getElementById('cameraModal');
+    const video = document.getElementById('camera');
+    modal.style.display = 'flex';
+    
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'environment' },
+            audio: false 
+        });
+        video.srcObject = stream;
+    } catch (err) {
+        alert('Camera access denied or not available');
+        closeCamera();
+    }
+}
+
+function closeCamera() {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+    document.getElementById('cameraModal').style.display = 'none';
+}
+
+function capturePhoto() {
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    context.drawImage(video, 0, 0);
+    
+    canvas.toBlob((blob) => {
+        const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        imageInput.files = dataTransfer.files;
+        
+        previewImage(file);
+        closeCamera();
+    }, 'image/jpeg', 0.95);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}{{ t('settings_title') }} - Electro Fahes{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <div class="settings-container">
+        <div class="page-header">
+            <h1 class="page-title">{{ t('settings_title') }}</h1>
+            <p class="page-subtitle">{{ t('settings_subtitle') }}</p>
+        </div>
+
+        <div class="settings-grid">
+            <!-- Profile Settings Card -->
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h3 class="settings-card-title">{{ t('settings_profile') }}</h3>
+                    <p class="settings-card-subtitle">{{ t('settings_profile_subtitle') }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('settings') }}">
+                    <input type="hidden" name="action" value="update_name">
+                    
+                    <div class="form-group">
+                        <label for="full_name" class="form-label">{{ t('label_full_name') }}</label>
+                        <input 
+                            type="text" 
+                            id="full_name" 
+                            name="full_name" 
+                            class="form-control" 
+                            value="{{ user['full_name'] }}"
+                            placeholder="{{ t('placeholder_name') }}"
+                            required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">{{ t('label_email') }}</label>
+                        <input 
+                            type="email" 
+                            class="form-control" 
+                            value="{{ user['email'] }}"
+                            disabled>
+                        <small style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem; display: block;">
+                            {{ t('email_cannot_change') }}
+                        </small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        {{ t('btn_save_changes') }}
+                    </button>
+                </form>
+            </div>
+
+            <!-- Theme Settings Card -->
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h3 class="settings-card-title">{{ t('settings_theme') }}</h3>
+                    <p class="settings-card-subtitle">{{ t('settings_theme_subtitle') }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('settings') }}" id="themeForm">
+                    <input type="hidden" name="action" value="update_theme">
+                    
+                    <div class="form-group">
+                        <label class="form-label">{{ t('label_select_theme') }}</label>
+                        
+                        <div class="theme-options">
+                            <label class="theme-option {% if current_theme == 'light' %}active{% endif %}">
+                                <input 
+                                    type="radio" 
+                                    name="theme" 
+                                    value="light" 
+                                    {% if current_theme == 'light' %}checked{% endif %}
+                                    onchange="this.form.submit()">
+                                <div class="theme-card">
+                                    <div class="theme-preview light">
+                                        <span style="font-size: 2rem;">☀</span>
+                                    </div>
+                                    <div style="font-weight: 600; color: var(--text-primary); font-size: 1rem;">
+                                        {{ t('theme_light') }}
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="theme-option {% if current_theme == 'dark' %}active{% endif %}">
+                                <input 
+                                    type="radio" 
+                                    name="theme" 
+                                    value="dark" 
+                                    {% if current_theme == 'dark' %}checked{% endif %}
+                                    onchange="this.form.submit()">
+                                <div class="theme-card">
+                                    <div class="theme-preview dark">
+                                        <span style="font-size: 2rem;">☾</span>
+                                    </div>
+                                    <div style="font-weight: 600; color: var(--text-primary); font-size: 1rem;">
+                                        {{ t('theme_dark') }}
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+                
+                <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 188, 212, 0.1); border-left: 4px solid var(--cyan); border-radius: 0.5rem;">
+                    <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                        <div style="width: 24px; height: 24px; background: var(--cyan); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; flex-shrink: 0;">i</div>
+                        <div style="flex: 1; font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+                            <strong style="color: var(--text-primary);">Note:</strong> {{ t('info_theme_note') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Language Settings Card -->
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h3 class="settings-card-title">{{ t('settings_language') }}</h3>
+                    <p class="settings-card-subtitle">{{ t('settings_language_subtitle') }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('settings') }}" id="languageForm">
+                    <input type="hidden" name="action" value="update_language">
+                    
+                    <div class="form-group">
+                        <label class="form-label">{{ t('label_select_language') }}</label>
+                        
+                        <div class="language-options">
+                            <label class="language-option {% if current_language == 'en' %}active{% endif %}">
+                                <input 
+                                    type="radio" 
+                                    name="language" 
+                                    value="en" 
+                                    {% if current_language == 'en' %}checked{% endif %}
+                                    onchange="this.form.submit()">
+                                <div class="language-card">
+                                    <div class="language-flag">EN</div>
+                                    <div style="font-weight: 600; color: var(--text-primary); font-size: 1rem;">
+                                        {{ t('language_english') }}
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="language-option {% if current_language == 'ar' %}active{% endif %}">
+                                <input 
+                                    type="radio" 
+                                    name="language" 
+                                    value="ar" 
+                                    {% if current_language == 'ar' %}checked{% endif %}
+                                    onchange="this.form.submit()">
+                                <div class="language-card">
+                                    <div class="language-flag">AR</div>
+                                    <div style="font-weight: 600; color: var(--text-primary); font-size: 1rem;">
+                                        {{ t('language_arabic') }}
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+                
+                <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 107, 53, 0.1); border-left: 4px solid var(--orange); border-radius: 0.5rem;">
+                    <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                        <div style="width: 24px; height: 24px; background: var(--orange); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; flex-shrink: 0;">i</div>
+                        <div style="flex: 1; font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+                            <strong style="color: var(--text-primary);">Note:</strong> {{ t('info_language_note') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inverter Settings Card -->
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h3 class="settings-card-title">{{ t('settings_inverter') }}</h3>
+                    <p class="settings-card-subtitle">{{ t('settings_inverter_subtitle') }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('settings') }}">
+                    <input type="hidden" name="action" value="update_inverter">
+                    
+                    <div class="form-group">
+                        <label for="inverter_company" class="form-label">{{ t('label_inverter_company') }}</label>
+                        <select 
+                            id="inverter_company" 
+                            name="inverter_company" 
+                            class="form-control"
+                            required>
+                            <option value="">{{ t('select_company') }}</option>
+                            <option value="growatt" {% if user.get('inverter_company') == 'growatt' %}selected{% endif %}>Growatt</option>
+                            <option value="felicity" {% if user.get('inverter_company') == 'felicity' %}selected{% endif %}>Felicity</option>
+                            <option value="sako" {% if user.get('inverter_company') == 'sako' %}selected{% endif %}>Sako</option>
+                            <option value="sorotech" {% if user.get('inverter_company') == 'sorotech' %}selected{% endif %}>Sorotech</option>
+                            <option value="deye" {% if user.get('inverter_company') == 'deye' %}selected{% endif %}>Deye</option>
+                            <option value="raggie" {% if user.get('inverter_company') == 'raggie' %}selected{% endif %}>Raggie</option>
+                            <option value="daxtromn" {% if user.get('inverter_company') == 'daxtromn' %}selected{% endif %}>Daxtromn</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        {{ t('btn_save_changes') }}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Account Status Card -->
+        <div class="settings-card" style="margin-top: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--border-color);">
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">{{ t('account_status') }}</h3>
+                <span style="padding: 0.5rem 1rem; border-radius: 9999px; font-weight: 600; font-size: 0.875rem; background: rgba(16, 185, 129, 0.15); color: #059669;">
+                    {{ t('status_verified') }}
+                </span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <span style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;">{{ t('status_member_since') }}</span>
+                    <div style="font-size: 1.125rem; color: var(--text-primary); font-weight: 600; margin-top: 0.25rem;">{{ user['created_at'][:10] }}</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;">{{ t('status_account_type') }}</span>
+                    <div style="font-size: 1.125rem; color: var(--text-primary); font-weight: 600; margin-top: 0.25rem;">{{ t('status_standard_user') }}</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;">{{ t('status_user_id') }}</span>
+                    <div style="font-size: 1.125rem; color: var(--text-primary); font-weight: 600; margin-top: 0.25rem;">#{{ user['id'] }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="shape-container">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+</div>
+
+<script>
+// Apply theme immediately on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const currentTheme = '{{ current_theme }}';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+});
+</script>
+{% endblock %}
